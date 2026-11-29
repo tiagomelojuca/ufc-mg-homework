@@ -47,6 +47,7 @@ struct Face {
     Ciclo* cicloExterno = nullptr;  // flout
     Ciclo* ciclos = nullptr;        // floops
     Vetor3D equacao;                // feq (normal) // TODO
+    bool verso = false;  
     Face *prox = nullptr, *ant = nullptr;
 };
 

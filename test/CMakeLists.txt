@@ -17,3 +17,7 @@ add_test(NAME adjacencia COMMAND ${PROJECT_NAME}_adjacencia)
 add_executable(${PROJECT_NAME}_geometricos GeometricosTest.cpp)
 target_link_libraries(${PROJECT_NAME}_geometricos PRIVATE ${PROJECT_NAME}_application)
 add_test(NAME geometricos COMMAND ${PROJECT_NAME}_geometricos)
+
+add_executable(${PROJECT_NAME}_bezier BezierTest.cpp)
+target_link_libraries(${PROJECT_NAME}_bezier PRIVATE ${PROJECT_NAME}_application)
+add_test(NAME bezier COMMAND ${PROJECT_NAME}_bezier)
