@@ -1,126 +1,56 @@
-#include "Window.h"
+#include "UI/Window.h"
 
-#include <iostream>
+#include "UI/UiFramework.h"
 
-namespace
-{
-  void RegistraErroGlfw(
-    int codigo,
-    const char* descricao
-  )
-  {
-    std::cerr << "GLFW (" << codigo << "): " << descricao << '\n';
-  }
-}
-
-//----------------------------------------------------------------------------------------------
-
-TWindow::TWindow(
-  const char* titulo,
-  int largura,
-  int altura
-) :
-  titulo(titulo),
-  largura(largura),
-  altura(altura),
-  instanciaGlfw(nullptr)
-{
-}
-
-//----------------------------------------------------------------------------------------------
-
-void TWindow::AdicionaHook(
-  const TGancho& hook
-)
-{
-  hooks.push_back(hook.Copia());
-}
-
-//----------------------------------------------------------------------------------------------
-
-void TWindow::EstrategiaMainLoop(
-  const TEstrategiaProcessamento& estrategia
-)
-{
-  estrategiaMainLoop = estrategia.Copia();
-}
-
-//----------------------------------------------------------------------------------------------
-
-TWindow::ECodigoRetorno TWindow::Executa()
-{
-  const bool inicializou = Inicializa();
-  if (!inicializou) {
-    return ECodigoRetorno::FALHA_INICIALIZACAO;
-  }
-
-  Processa();
-  Limpa();
-
-  return ECodigoRetorno::OK;
-}
-
-//----------------------------------------------------------------------------------------------
-
-GLFWwindow* TWindow::InstanciaGLFW()
-{
-  return instanciaGlfw;
-}
-
-//----------------------------------------------------------------------------------------------
-
-bool TWindow::Inicializa()
-{
-  glfwSetErrorCallback(RegistraErroGlfw);
-
-  if (!glfwInit()) {
-    return false;
-  }
+Window::Window(int largura, int altura, const std::string &titulo) {
+  if (!glfwInit())
+    return;
 
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
   glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
 
-  instanciaGlfw = glfwCreateWindow(largura, altura, titulo.c_str(), nullptr, nullptr);
-  if (instanciaGlfw == nullptr) {
+  janela_ = glfwCreateWindow(largura, altura, titulo.c_str(), nullptr, nullptr);
+  if (!janela_) {
     glfwTerminate();
-
-    return false;
+    return;
   }
-
-  glfwMakeContextCurrent(instanciaGlfw);
-  glfwSetWindowSizeLimits(instanciaGlfw, 960, 640, GLFW_DONT_CARE, GLFW_DONT_CARE);
+  glfwMakeContextCurrent(janela_);
   glfwSwapInterval(1);
 
-  for (const std::unique_ptr<TGancho>& hook : hooks) {
-    if (!hook->Inicializa()) {
-      return false;
-    }
-  }
-
-  return true;
+  IMGUI_CHECKVERSION();
+  ImGui::CreateContext();
+  ImGui::StyleColorsDark();
+  ImGui_ImplGlfw_InitForOpenGL(janela_, true);
+  ImGui_ImplOpenGL3_Init("#version 130");
 }
 
-//----------------------------------------------------------------------------------------------
-
-void TWindow::Processa()
-{
-  if (estrategiaMainLoop != nullptr) {
-    while (!glfwWindowShouldClose(instanciaGlfw)) {
-      estrategiaMainLoop->Executa();
-    }
-  }
-}
-
-//----------------------------------------------------------------------------------------------
-
-void TWindow::Limpa()
-{
-  for (const std::unique_ptr<TGancho>& hook : hooks) {
-    hook->Limpa();
-  }
-
-  glfwDestroyWindow(instanciaGlfw);
+Window::~Window() {
+  if (!janela_)
+    return;
+  ImGui_ImplOpenGL3_Shutdown();
+  ImGui_ImplGlfw_Shutdown();
+  ImGui::DestroyContext();
+  glfwDestroyWindow(janela_);
   glfwTerminate();
 }
 
-//----------------------------------------------------------------------------------------------
+void Window::executa() {
+  while (janela_ && !glfwWindowShouldClose(janela_)) {
+    glfwPollEvents();
+
+    ImGui_ImplOpenGL3_NewFrame();
+    ImGui_ImplGlfw_NewFrame();
+    ImGui::NewFrame();
+
+    desenha();
+
+    ImGui::Render();
+    int w = 0, h = 0;
+    glfwGetFramebufferSize(janela_, &w, &h);
+    glViewport(0, 0, w, h);
+    glClearColor(0.1f, 0.1f, 0.12f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+    glfwSwapBuffers(janela_);
+  }
+}

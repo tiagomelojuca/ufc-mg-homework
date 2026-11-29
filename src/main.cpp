@@ -1,7 +1,9 @@
 #include "UI/MainWindow.h"
 
-//----------------------------------------------------------------------------------------------
-
-int main() { return TMainWindow("Modelador CSG", 1280, 720).Executa(); }
-
-//----------------------------------------------------------------------------------------------
+int main() {
+  MainWindow janela;
+  if (!janela.valida())
+    return 1;
+  janela.executa();
+  return 0;
+}

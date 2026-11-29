@@ -1,58 +1,15 @@
-#ifndef MATRIZ4X4_H_
-#define MATRIZ4X4_H_
+#pragma once
 
-#include <array>
+#include "Core/Vetor3D.h"
 
-#include "Vetor3D.h"
+struct Matriz4x4 {
+  double m[4][4] = {{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}};
 
-//----------------------------------------------------------------------------------------------
+  static Matriz4x4 identidade();
+  static Matriz4x4 translacao(double dx, double dy, double dz);
+  static Matriz4x4 escala(double sx, double sy, double sz);
+  static Matriz4x4 rotacao(double anguloGraus, const Vetor3D &eixo);
 
-// Matriz de transformação em coordenadas homogêneas, aplicada a pontos como colunas: p' = M p.
-class TMatriz4x4
-{
-  public:
-    TMatriz4x4();
-
-    static TMatriz4x4 Identidade();
-
-    static TMatriz4x4 Translacao(
-      const TVetor3D& deslocamento
-    );
-
-    static TMatriz4x4 RotacaoX(
-      double anguloGraus
-    );
-
-    static TMatriz4x4 RotacaoY(
-      double anguloGraus
-    );
-
-    static TMatriz4x4 RotacaoZ(
-      double anguloGraus
-    );
-    double Elemento(
-      int linha,
-      int coluna
-    ) const;
-
-    TMatriz4x4 operator*(
-      const TMatriz4x4& outra
-    ) const;
-
-    TVetor3D TransformaPonto(
-      const TVetor3D& ponto
-    ) const;
-
-    // Normais se transformam pela transposta da inversa da matriz dos pontos. Chamada na inversa
-    // de um movimento, leva a normal pelo próprio movimento; o resultado não é normalizado.
-    TVetor3D TransformaNormalPelaTransposta(
-      const TVetor3D& normal
-    ) const;
-
-  private:
-    std::array<std::array<double, 4>, 4> elementos;
+  Matriz4x4 operator*(const Matriz4x4 &o) const;
+  Vetor3D aplica(const Vetor3D &p) const;
 };
-
-//----------------------------------------------------------------------------------------------
-
-#endif

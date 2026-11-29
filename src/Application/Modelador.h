@@ -1,119 +1,31 @@
-#ifndef MODELADOR_H_
-#define MODELADOR_H_
+#pragma once
 
-#include <filesystem>
 #include <string>
-#include <vector>
 
-#include "Core/ArvoreCSG.h"
-#include "Core/Vetor3D.h"
-#include "Persistence/PersistenciaCSG.h"
+#include "Core/RegistroOperador.h"
+#include "Core/Solido.h"
 
-//----------------------------------------------------------------------------------------------
+class Modelador {
+public:
+  Modelador() = default;
 
-// Identificador estável: não muda nem é reaproveitado quando outros modelos são removidos.
-using TIdModelo = int;
+  Modelo &modelo() { return modelo_; }
+  const Modelo &modelo() const { return modelo_; }
+  const HistoricoOperadores &historico() const { return historico_; }
 
-//----------------------------------------------------------------------------------------------
+  Solido *solidoAtual() const { return atual_; }
 
-struct TModelo
-{
-  TIdModelo id;
-  std::string nome;
-  TArvoreCSG arvore;
+  void novoBloco(double l, double a, double p);
+  void novaEsfera(double r, int meridianos, int paralelos);
+  void novoCilindro(double r, double h, int divisoes);
+
+  bool salvarOBJ(const std::string &caminho) const;
+  bool lerOBJ(const std::string &caminho);
+  bool salvarOperadores(const std::string &caminho) const;
+  bool lerOperadores(const std::string &caminho);
+
+private:
+  Modelo modelo_;
+  Solido *atual_ = nullptr;
+  HistoricoOperadores historico_;
 };
-
-//----------------------------------------------------------------------------------------------
-
-// Casos de uso do modelador sobre a lista de modelos. Cada operação acrescenta um novo modelo com
-// o resultado e devolve o seu identificador; os modelos de entrada não mudam.
-class TModelador
-{
-  public:
-    TModelador();
-
-    TIdModelo CriaBloco(
-      double ladoX,
-      double ladoY,
-      double ladoZ
-    );
-
-    TIdModelo CriaEsfera(
-      double raio
-    );
-
-    TIdModelo CriaCilindro(
-      double raio,
-      double altura
-    );
-
-    TIdModelo Une(
-      TIdModelo esquerda,
-      TIdModelo direita
-    );
-
-    TIdModelo Intersecta(
-      TIdModelo esquerda,
-      TIdModelo direita
-    );
-
-    TIdModelo Translada(
-      TIdModelo id,
-      const TVetor3D& deslocamento
-    );
-
-    // Ângulos em graus, com R = Rz · Ry · Rx.
-    TIdModelo Rotaciona(
-      TIdModelo id,
-      const TVetor3D& angulosGraus
-    );
-
-    // Altera os parâmetros da primitiva do modelo; não se aplica a operações booleanas.
-    TIdModelo Escala(
-      TIdModelo id,
-      const TVetor3D& fatores
-    );
-
-    void Remove(
-      TIdModelo id
-    );
-
-    const std::vector<TModelo>& Modelos() const;
-
-    bool Existe(
-      TIdModelo id
-    ) const;
-
-    const TModelo& Modelo(
-      TIdModelo id
-    ) const;
-
-    // Volume pela octree gerada da árvore, dentro da caixa envolvente do modelo.
-    double Volume(
-      TIdModelo id,
-      int profundidade
-    ) const;
-
-    void Salva(
-      TIdModelo id,
-      const std::filesystem::path& arquivo
-    ) const;
-
-    TIdModelo Carrega(
-      const std::filesystem::path& arquivo
-    );
-
-  private:
-    TIdModelo Adiciona(
-      const std::string& nome,
-      TArvoreCSG arvore
-    );
-
-    std::vector<TModelo> modelos;
-    TIdModelo proximoId;
-    TPersistenciaCSG persistencia;
-};
-
-//----------------------------------------------------------------------------------------------
-
-#endif

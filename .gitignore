@@ -1,77 +1,53 @@
-# Prerequisites
-*.d
-
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Linker files
-*.ilk
-
-# Debugger Files
-*.pdb
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-*.so.*
-
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
-*.exe
-*.out
-*.app
-
-# Build directories
+# Build
 build/
-Build/
-build-*/
+cmake-build-*/
 out/
-Out/
-out-*/
+bin/
+lib/
 
-# CMake generated files
-CMakeFiles/
+# CMake gerados (caso alguém gere in-source por engano)
 CMakeCache.txt
+CMakeFiles/
 cmake_install.cmake
 Makefile
-install_manifest.txt
-compile_commands.json
-
-# Temporary files
-*.tmp
-*.log
-*.bak
-*.swp
-
-# vcpkg
-vcpkg_installed/
-
-# debug information files
-*.dwo
-
-# test output & cache
+CTestTestfile.cmake
 Testing/
-.cache/
+compile_commands.json
+_deps/
 
-.vs/
+# Objetos e binários
+*.o
+*.obj
+*.a
+*.so
+*.dll
+*.dylib
+*.exe
+*.pdb
+*.ilk
 
-# Dear ImGui
+# ImGui (layout local de janelas)
 imgui.ini
+
+# IDEs
+.vscode/
+.idea/
+.vs/
+*.user
+*.suo
+*.sln.docstates
+CMakeUserPresets.json
+
+# clangd / cache
+.cache/
+.clangd
+
+# SO
+.DS_Store
+Thumbs.db
+
+# Logs e temporários
+*.log
+*.tmp
+*.swp
+*~
