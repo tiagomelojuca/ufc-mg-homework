@@ -7,25 +7,32 @@
 
 class Modelador {
 public:
-  Modelador() = default;
+    Modelador() = default;
 
-  Modelo &modelo() { return modelo_; }
-  const Modelo &modelo() const { return modelo_; }
-  const HistoricoOperadores &historico() const { return historico_; }
+    Modelo& modelo() { return modelo_; }
+    const Modelo& modelo() const { return modelo_; }
+    const HistoricoOperadores& historico() const { return historico_; }
 
-  Solido *solidoAtual() const { return atual_; }
+    Solido* solidoAtual() const { return atual_; }
 
-  void novoBloco(double l, double a, double p);
-  void novaEsfera(double r, int meridianos, int paralelos);
-  void novoCilindro(double r, double h, int divisoes);
+    // Operadores de Euler: executam e registram no histórico (só se bem-sucedidos).
+    bool mvfs(Id s, Id f, Id v, double x, double y, double z);
+    bool mev(Id s, Id f1, Id f2, Id v1, Id v2, Id v3, Id v4, double x, double y, double z);
+    bool mef(Id s, Id f1, Id f2, Id v1, Id v2, Id v3, Id v4, Id f);
 
-  bool salvarOBJ(const std::string &caminho) const;
-  bool lerOBJ(const std::string &caminho);
-  bool salvarOperadores(const std::string &caminho) const;
-  bool lerOperadores(const std::string &caminho);
+    void novoBloco(double l, double a, double p);
+    void novaEsfera(double r, int meridianos, int paralelos);
+    void novoCilindro(double r, double h, int divisoes);
+
+    bool salvarOBJ(const std::string& caminho) const;
+    bool lerOBJ(const std::string& caminho);
+    bool salvarOperadores(const std::string& caminho) const;
+    bool lerOperadores(const std::string& caminho);  // reconstrói o sólido por replay
 
 private:
-  Modelo modelo_;
-  Solido *atual_ = nullptr;
-  HistoricoOperadores historico_;
+    bool executa(const RegistroOperador& r);
+
+    Modelo modelo_;
+    Solido* atual_ = nullptr;
+    HistoricoOperadores historico_;
 };
