@@ -1,11 +1,17 @@
 #include "Application/Modelador.h"
 
+#include "Core/GeradorPrimitivas.h"
 #include "Core/OperadoresEuler.h"
 #include "Persistence/PersistenciaEuler.h"
+#include "Persistence/PersistenciaOBJ.h"
 
 bool Modelador::executa(const RegistroOperador& r) {
     if (!Euler::aplica(modelo_, r)) return false;
-    if (r.nome == "mvfs") atual_ = modelo_.getSolido(static_cast<Id>(r.args[0]));
+    if (r.nome == "mvfs") {
+        Id s = static_cast<Id>(r.args[0]);
+        atual_ = modelo_.getSolido(s);
+        if (s >= proxSolido_) proxSolido_ = s + 1;
+    }
     historico_.push_back(r);
     return true;
 }
@@ -24,12 +30,37 @@ bool Modelador::mef(Id s, Id f1, Id f2, Id v1, Id v2, Id v3, Id v4, Id f) {
                             double(v4), double(f)}});
 }
 
-void Modelador::novoBloco(double, double, double) {}  // TODO
-void Modelador::novaEsfera(double, int, int) {}       // TODO
-void Modelador::novoCilindro(double, double, int) {}  // TODO
+bool Modelador::executaSequencia(const HistoricoOperadores& h) {
+    if (h.empty()) return false;
+    for (const auto& r : h)
+        if (!executa(r)) return false;
+    return true;
+}
 
-bool Modelador::salvarOBJ(const std::string&) const { return false; }  // TODO
-bool Modelador::lerOBJ(const std::string&) { return false; }           // TODO
+bool Modelador::novoBloco(double l, double a, double p) {
+    return executaSequencia(GeradorPrimitivas::sequenciaBloco(l, a, p, proxSolido_));
+}
+
+bool Modelador::novaEsfera(double r, int meridianos, int paralelos) {
+    return executaSequencia(GeradorPrimitivas::sequenciaEsfera(r, meridianos, paralelos, proxSolido_));
+}
+
+bool Modelador::novoCilindro(double r, double h, int divisoes) {
+    return executaSequencia(GeradorPrimitivas::sequenciaCilindro(r, h, divisoes, proxSolido_));
+}
+
+bool Modelador::salvarOBJ(const std::string& caminho) const {
+    return atual_ && PersistenciaOBJ::salvar(*atual_, caminho);
+}
+
+// Substitui o modelo; o histórico de operadores é descartado (o OBJ não é uma sequência de Euler).
+bool Modelador::lerOBJ(const std::string& caminho) {
+    modelo_.limpa();
+    historico_.clear();
+    atual_ = PersistenciaOBJ::ler(modelo_, caminho);
+    proxSolido_ = atual_ ? atual_->id + 1 : 1;
+    return atual_ != nullptr;
+}
 
 bool Modelador::salvarOperadores(const std::string& caminho) const {
     return PersistenciaEuler::salvar(historico_, caminho);
@@ -41,6 +72,7 @@ bool Modelador::lerOperadores(const std::string& caminho) {
     modelo_.limpa();
     historico_.clear();
     atual_ = nullptr;
+    proxSolido_ = 1;
     for (const auto& r : lido)
         if (!executa(r)) return false;
     return true;

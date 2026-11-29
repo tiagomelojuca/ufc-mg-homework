@@ -20,9 +20,10 @@ public:
     bool mev(Id s, Id f1, Id f2, Id v1, Id v2, Id v3, Id v4, double x, double y, double z);
     bool mef(Id s, Id f1, Id f2, Id v1, Id v2, Id v3, Id v4, Id f);
 
-    void novoBloco(double l, double a, double p);
-    void novaEsfera(double r, int meridianos, int paralelos);
-    void novoCilindro(double r, double h, int divisoes);
+    // Primitivas (via MVFS/MEV/MEF, registradas no histórico). Retornam false se inválidas.
+    bool novoBloco(double largura, double altura, double profundidade);
+    bool novaEsfera(double raio, int meridianos, int paralelos);
+    bool novoCilindro(double raio, double altura, int divisoes);
 
     bool salvarOBJ(const std::string& caminho) const;
     bool lerOBJ(const std::string& caminho);
@@ -31,8 +32,10 @@ public:
 
 private:
     bool executa(const RegistroOperador& r);
+    bool executaSequencia(const HistoricoOperadores& h);
 
     Modelo modelo_;
     Solido* atual_ = nullptr;
+    Id proxSolido_ = 1;
     HistoricoOperadores historico_;
 };
