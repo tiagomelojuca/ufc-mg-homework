@@ -9,3 +9,7 @@ add_test(NAME euler COMMAND ${PROJECT_NAME}_euler)
 add_executable(${PROJECT_NAME}_primitivas PrimitivasTest.cpp)
 target_link_libraries(${PROJECT_NAME}_primitivas PRIVATE ${PROJECT_NAME}_application)
 add_test(NAME primitivas COMMAND ${PROJECT_NAME}_primitivas)
+
+add_executable(${PROJECT_NAME}_adjacencia AdjacenciaTest.cpp)
+target_link_libraries(${PROJECT_NAME}_adjacencia PRIVATE ${PROJECT_NAME}_application)
+add_test(NAME adjacencia COMMAND ${PROJECT_NAME}_adjacencia)

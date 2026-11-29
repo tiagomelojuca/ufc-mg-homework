@@ -6,8 +6,8 @@
 
 namespace Adjacencia {
 
-std::vector<Vertice *> EV(const Aresta *a); // vértices da aresta
-std::vector<Aresta *> EE(const Aresta *a);  // arestas adjacentes à aresta
-std::vector<Face *> FE(const Aresta *a);    // faces da aresta
+std::vector<Vertice*> EV(const Aresta* a);  // 2 vértices da aresta
+std::vector<Aresta*> EE(const Aresta* a);   // arestas que compartilham um vértice com 'a' (sem 'a')
+std::vector<Aresta*> FE(const Face* f);     // arestas dos loops da face (sem duplicatas)
 
-} // namespace Adjacencia
+}  // namespace Adjacencia
