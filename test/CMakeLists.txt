@@ -13,3 +13,7 @@ add_test(NAME primitivas COMMAND ${PROJECT_NAME}_primitivas)
 add_executable(${PROJECT_NAME}_adjacencia AdjacenciaTest.cpp)
 target_link_libraries(${PROJECT_NAME}_adjacencia PRIVATE ${PROJECT_NAME}_application)
 add_test(NAME adjacencia COMMAND ${PROJECT_NAME}_adjacencia)
+
+add_executable(${PROJECT_NAME}_geometricos GeometricosTest.cpp)
+target_link_libraries(${PROJECT_NAME}_geometricos PRIVATE ${PROJECT_NAME}_application)
+add_test(NAME geometricos COMMAND ${PROJECT_NAME}_geometricos)
