@@ -19,6 +19,14 @@ struct Geometria {
         Geometricos::Pivo pivo = Geometricos::Pivo::Centroide;
     } transformacao;
 
+    struct {
+        double direcao[3] = {0, 0, 1};
+        int lado = 0;               // aresta: 0 = auto (prefere verso), 1 = face de he1, 2 = face de he2
+        bool pelaNormal = true;     // face: extrudar ao longo da normal
+        double distancia = 1.0;     // face: distância ao longo da normal
+        int verticeId = 1;          // vértice a extrudar
+    } extrusao;
+
     Geometria();
     // Grade plana nu x nv em [0,3]^2 com uma ondulação em z (visível em aramado).
     void redefineSuperficie(int nu, int nv);

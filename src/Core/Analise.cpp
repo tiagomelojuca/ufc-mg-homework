@@ -49,4 +49,26 @@ namespace Analise
         return total;
     }
 
+    Vetor3D normalFace(const Face &f)
+    {
+        if (!f.cicloExterno || !f.cicloExterno->semiAresta)
+            return {};
+        const SemiAresta *inicio = f.cicloExterno->semiAresta;
+        Vetor3D n;
+        const SemiAresta *h = inicio;
+        do
+        {
+            const Vetor3D &c = h->vertice->coord;
+            const Vetor3D &p = h->prox->vertice->coord;
+            n.x += (c.y - p.y) * (c.z + p.z);
+            n.y += (c.z - p.z) * (c.x + p.x);
+            n.z += (c.x - p.x) * (c.y + p.y);
+        } while ((h = h->prox) != inicio);
+
+        const double len = std::sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
+        if (len == 0.0)
+            return {};
+        return {n.x / len, n.y / len, n.z / len};
+    }
+
 } // namespace Analise

@@ -5,6 +5,7 @@
 
 #include "UI/ConstrutorCena.h"
 #include "UI/UiFramework.h"
+#include "Core/Analise.h"
 
 namespace {
 
@@ -34,6 +35,7 @@ void MainWindow::desenha() {
     if (ImGui::CollapsingHeader("D - Desenho", ImGuiTreeNodeFlags_DefaultOpen)) painelDesenho();
     ImGui::End();
 
+    entradaPicking();
     entradaCamera();
 }
 
@@ -121,7 +123,7 @@ void MainWindow::painelGeometria() {
         ImGui::TreePop();
     }
 }
-
+#include <iostream>
 void MainWindow::painelModelo() {
     Solido* ativo = modelador_.solidoAtual();
 
@@ -189,6 +191,66 @@ void MainWindow::painelModelo() {
         modelador_.rotaciona(t.rotacaoAngulo, {t.rotacaoEixo[0], t.rotacaoEixo[1], t.rotacaoEixo[2]}, t.pivo);
     ImGui::InputScalarN("escala", kDouble, t.escala, 3);
     if (ImGui::Button("Escalar")) modelador_.escala(t.escala[0], t.escala[1], t.escala[2], t.pivo);
+    // --- Extrusão (aresta, face, vértice)
+    ImGui::SeparatorText("Extrusao");
+    auto& ex = geo_.extrusao;
+    ImGui::InputScalarN("direcao", kDouble, ex.direcao, 3);
+    const char* lados[] = {"Auto (prefere verso)", "Face de he1", "Face de he2"};
+    ImGui::Combo("lado (aresta)", &ex.lado, lados, 3);
+    ImGui::Checkbox("face: ao longo da normal", &ex.pelaNormal);
+    if (ex.pelaNormal) ImGui::InputDouble("distancia (face)", &ex.distancia);
+
+    const bool selFace = op_ == OperadorAdj::FE;
+    ImGui::BeginDisabled(!ativo);
+
+    ImGui::BeginDisabled(selFace);
+    if (ImGui::Button("Extrudar aresta")) {
+        if (modelador_.extrudeAresta(indice_, ex.direcao[0], ex.direcao[1], ex.direcao[2], ex.lado)) {
+            indice_ = static_cast<int>(arestasOrdenadas(*ativo).size()) - 1;
+            status_ = "aresta extrudada";
+        } else {
+            status_ = "extrusao de aresta falhou (veja o console)";
+        }
+    }
+    ImGui::EndDisabled();
+
+    ImGui::SameLine();
+    ImGui::BeginDisabled(!selFace);
+    if (ImGui::Button("Extrudar face")) {
+        Vetor3D d{ex.direcao[0], ex.direcao[1], ex.direcao[2]};
+        const auto fs = facesOrdenadas(*ativo);
+        if (ex.pelaNormal && indice_ >= 0 && indice_ < static_cast<int>(fs.size())) {
+            const Vetor3D n = Analise::normalFace(*fs[indice_]);
+            d = {n.x * ex.distancia, n.y * ex.distancia, n.z * ex.distancia};
+        }
+        // A face mantém o id (e o índice), então continua selecionada: extrusões encadeadas.
+        status_ = modelador_.extrudeFace(indice_, d.x, d.y, d.z) ? "face extrudada"
+                                                                  : "extrusao de face falhou (veja o console)";
+    }
+    ImGui::EndDisabled();
+
+    ImGui::InputInt("id do vertice", &ex.verticeId);
+    if (!selFace && ativo) {
+        ResultadoAdjacencia ev = consultaAdjacencia(*ativo, OperadorAdj::EV, indice_);
+        if (ev.valido && ev.vertices.size() == 2) {
+            if (ImGui::Button("v = inicio da aresta")) ex.verticeId = ev.vertices[0]->id;
+            ImGui::SameLine();
+            if (ImGui::Button("v = fim da aresta")) ex.verticeId = ev.vertices[1]->id;
+        }
+    }
+    
+    if (ImGui::Button("Extrudar vertice")) {
+        if (modelador_.extrudeVertice(ex.verticeId, ex.direcao[0], ex.direcao[1], ex.direcao[2])) {
+            if (op_ == OperadorAdj::FE) op_ = OperadorAdj::EV;
+            indice_ = static_cast<int>(arestasOrdenadas(*ativo).size()) - 1;  // a haste nova
+            status_ = "vertice extrudado";
+        } else {
+            status_ = "extrusao de vertice falhou (veja o console)";
+        }
+    }
+
+    ImGui::EndDisabled();
+    if (selFace) ImGui::TextDisabled("Aresta: selecione EV/EE. Face: modo FE.");
 
     // --- Operadores de Euler
     ImGui::SeparatorText("Operadores de Euler");
@@ -298,6 +360,34 @@ void MainWindow::entradaCamera() {
     if (io.MouseDown[0]) camera_.orbita(io.MouseDelta.x, io.MouseDelta.y);
     if (io.MouseDown[1] || io.MouseDown[2]) camera_.pan(io.MouseDelta.x, io.MouseDelta.y);
     if (io.MouseWheel != 0.0f) camera_.zoom(io.MouseWheel);
+}
+
+void MainWindow::entradaPicking() {
+    ImGuiIO& io = ImGui::GetIO();
+
+    if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+        cliqueIni_ = io.MousePos;
+        cliqueValido_ = !io.WantCaptureMouse;
+    }
+    if (!cliqueValido_ || !ImGui::IsMouseReleased(ImGuiMouseButton_Left)) return;
+    cliqueValido_ = false;
+
+    // Se o mouse andou, foi orbitar a câmera, não clicar.
+    const float dx = io.MousePos.x - cliqueIni_.x, dy = io.MousePos.y - cliqueIni_.y;
+    if (dx * dx + dy * dy > 16.0f) return;
+
+    Solido* ativo = modelador_.solidoAtual();
+    if (!ativo || !des_.solidos) return;
+
+    const float x0 = std::min(kLarguraPainel, io.DisplaySize.x * 0.5f);
+    const Picking::Viewport vp{x0, 0.0f, io.DisplaySize.x - x0, io.DisplaySize.y};
+
+    const int i = Picking::aresta(*ativo, camera_, vp, io.MousePos.x, io.MousePos.y);
+    if (i < 0) return;
+
+    if (op_ == OperadorAdj::FE) op_ = OperadorAdj::EV;  // FE seleciona face; picking seleciona aresta
+    indice_ = i;
+    status_ = "aresta " + std::to_string(arestasOrdenadas(*ativo)[i]->id) + " selecionada";
 }
 
 // ------------------------------------------------------------- Desenho

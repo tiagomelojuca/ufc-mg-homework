@@ -34,6 +34,11 @@ public:
     void translada(double dx, double dy, double dz);
     void escala(double sx, double sy, double sz, Geometricos::Pivo pivo);
     void rotaciona(double graus, const Vetor3D& eixo, Geometricos::Pivo pivo);
+    
+    // Operação de extrude, faz a extrusão do objeto a partir do id, pelo vetor (dx, dy, dz)
+    bool extrudeAresta(int indice, double dx, double dy, double dz, int lado = 0);
+    bool extrudeVertice(Id idVertice, double dx, double dy, double dz);
+    bool extrudeFace(int indice, double dx, double dy, double dz);
 
     // Análise do sólido ativo (zeros se não houver).
     Contagem contagem() const;

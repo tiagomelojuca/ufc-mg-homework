@@ -8,5 +8,7 @@ namespace Analise {
 double areaFace(const Face& f);
 // Soma das áreas de todas as faces do sólido.
 double areaSuperficie(const Solido& s);
+// Normal unitária da face
+Vetor3D normalFace(const Face& f);
 
 }  // namespace Analise

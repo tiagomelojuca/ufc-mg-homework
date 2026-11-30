@@ -5,10 +5,12 @@
 #include "Application/ConsultaAdjacencia.h"
 #include "Application/Geometria.h"
 #include "Application/Modelador.h"
+#include "UI/UiFramework.h"
 #include "UI/Camera.h"
 #include "UI/Cena.h"
 #include "UI/RenderizadorAramado.h"
 #include "UI/Window.h"
+#include "UI/Picking.h"
 
 // Organização G-M-D:
 //   G (Geometria): geo_            parâmetros e pontos de controle
@@ -26,6 +28,7 @@ private:
     void painelGeometria();
     void painelModelo();
     void painelDesenho();
+    void entradaPicking();
     void entradaCamera();
     void enquadra();
     Cena montaCena() const;
@@ -50,6 +53,8 @@ private:
     } euler_;
 
     // D
+    ImVec2 cliqueIni_{0, 0};
+    bool cliqueValido_ = false;
     ParametrosDesenho des_;
     Camera camera_;
     RenderizadorAramado renderizador_;
