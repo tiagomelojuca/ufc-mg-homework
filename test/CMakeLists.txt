@@ -21,3 +21,10 @@ add_test(NAME geometricos COMMAND ${PROJECT_NAME}_geometricos)
 add_executable(${PROJECT_NAME}_bezier BezierTest.cpp)
 target_link_libraries(${PROJECT_NAME}_bezier PRIVATE ${PROJECT_NAME}_application)
 add_test(NAME bezier COMMAND ${PROJECT_NAME}_bezier)
+
+# D e M sem OpenGL: construção da cena, câmera e consulta de adjacência
+add_executable(${PROJECT_NAME}_cena CenaTest.cpp
+    ${CMAKE_SOURCE_DIR}/src/UI/ConstrutorCena.cpp
+    ${CMAKE_SOURCE_DIR}/src/UI/Camera.cpp)
+target_link_libraries(${PROJECT_NAME}_cena PRIVATE ${PROJECT_NAME}_application)
+add_test(NAME cena COMMAND ${PROJECT_NAME}_cena)

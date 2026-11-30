@@ -4,6 +4,7 @@
 #include "Core/OperadoresEuler.h"
 #include "Persistence/PersistenciaEuler.h"
 #include "Persistence/PersistenciaOBJ.h"
+#include "Core/Analise.h"
 
 bool Modelador::executa(const RegistroOperador& r) {
     if (!Euler::aplica(modelo_, r)) return false;
@@ -47,6 +48,35 @@ bool Modelador::novaEsfera(double r, int meridianos, int paralelos) {
 
 bool Modelador::novoCilindro(double r, double h, int divisoes) {
     return executaSequencia(GeradorPrimitivas::sequenciaCilindro(r, h, divisoes, proxSolido_));
+}
+
+bool Modelador::novaSuperficieBezier(const SuperficieBezier& s, int Nu, int Nv) {
+    if (!executaSequencia(s.sequenciaCasca(Nu, Nv, proxSolido_))) return false;
+    if (Face* verso = modelo_.fface(atual_, 1)) verso->verso = true;
+    return true;
+}
+
+void Modelador::translada(double dx, double dy, double dz) {
+    if (atual_) Geometricos::translacao(*atual_, dx, dy, dz);
+}
+
+void Modelador::escala(double sx, double sy, double sz, Geometricos::Pivo pivo) {
+    if (atual_) Geometricos::escala(*atual_, sx, sy, sz, pivo);
+}
+
+void Modelador::rotaciona(double graus, const Vetor3D& eixo, Geometricos::Pivo pivo) {
+    if (atual_) Geometricos::rotacao(*atual_, graus, eixo, pivo);
+}
+
+Contagem Modelador::contagem() const { return atual_ ? Modelo::contar(*atual_) : Contagem{}; }
+
+double Modelador::areaSuperficie() const { return atual_ ? Analise::areaSuperficie(*atual_) : 0.0; }
+
+void Modelador::limpar() {
+    modelo_.limpa();
+    historico_.clear();
+    atual_ = nullptr;
+    proxSolido_ = 1;
 }
 
 bool Modelador::salvarOBJ(const std::string& caminho) const {

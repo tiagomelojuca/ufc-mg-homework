@@ -2,6 +2,8 @@
 
 #include <string>
 
+#include "Core/Bezier.h"
+#include "Core/OperadoresGeometricos.h"
 #include "Core/RegistroOperador.h"
 #include "Core/Solido.h"
 
@@ -24,6 +26,20 @@ public:
     bool novoBloco(double largura, double altura, double profundidade);
     bool novaEsfera(double raio, int meridianos, int paralelos);
     bool novoCilindro(double raio, double altura, int divisoes);
+
+    // Casca B-Rep a partir de uma superfície de Bézier discretizada (Nu x Nv).
+    bool novaSuperficieBezier(const SuperficieBezier& s, int Nu, int Nv);
+
+    // Transformações sobre o sólido ativo.
+    void translada(double dx, double dy, double dz);
+    void escala(double sx, double sy, double sz, Geometricos::Pivo pivo);
+    void rotaciona(double graus, const Vetor3D& eixo, Geometricos::Pivo pivo);
+
+    // Análise do sólido ativo (zeros se não houver).
+    Contagem contagem() const;
+    double areaSuperficie() const;
+
+    void limpar();  // descarta modelo, histórico e sólido ativo
 
     bool salvarOBJ(const std::string& caminho) const;
     bool lerOBJ(const std::string& caminho);

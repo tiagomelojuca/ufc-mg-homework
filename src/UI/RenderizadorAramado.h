@@ -1,15 +1,11 @@
 #pragma once
 
-#include "Application/Modelador.h"
+#include "UI/Camera.h"
+#include "UI/Cena.h"
 
-struct CorRGB {
-  float r, g, b;
-};
-
+// D (Desenho): pipeline OpenGL (pipeline fixa) exclusivamente aramado. Só conhece Cena e Camera.
 class RenderizadorAramado {
 public:
-  CorRGB corEntidade{1.0f, 1.0f, 1.0f};   // cor 1: primitivas/entidades
-  CorRGB corAdjacencia{1.0f, 0.5f, 0.0f}; // cor 2: adjacências
-
-  void desenha(const Modelador &m);
+    // Desenha na região (x, y, largura, altura) do framebuffer, em pixels (origem no canto inferior esquerdo).
+    void desenha(const Cena& cena, const Camera& camera, int x, int y, int largura, int altura) const;
 };
