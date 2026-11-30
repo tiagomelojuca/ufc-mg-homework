@@ -191,30 +191,31 @@ void MainWindow::painelModelo() {
         modelador_.rotaciona(t.rotacaoAngulo, {t.rotacaoEixo[0], t.rotacaoEixo[1], t.rotacaoEixo[2]}, t.pivo);
     ImGui::InputScalarN("escala", kDouble, t.escala, 3);
     if (ImGui::Button("Escalar")) modelador_.escala(t.escala[0], t.escala[1], t.escala[2], t.pivo);
-    // --- Extrusão (aresta, face, vértice)
+
+    // --- Extrusão de Face (aresta e vértice comentados)
     ImGui::SeparatorText("Extrusao");
     auto& ex = geo_.extrusao;
     ImGui::InputScalarN("direcao", kDouble, ex.direcao, 3);
-    const char* lados[] = {"Auto (prefere verso)", "Face de he1", "Face de he2"};
-    ImGui::Combo("lado (aresta)", &ex.lado, lados, 3);
+    // const char* lados[] = {"Auto (prefere verso)", "Face de he1", "Face de he2"};
+    // ImGui::Combo("lado (aresta)", &ex.lado, lados, 3);
     ImGui::Checkbox("face: ao longo da normal", &ex.pelaNormal);
     if (ex.pelaNormal) ImGui::InputDouble("distancia (face)", &ex.distancia);
 
     const bool selFace = op_ == OperadorAdj::FE;
     ImGui::BeginDisabled(!ativo);
 
-    ImGui::BeginDisabled(selFace);
-    if (ImGui::Button("Extrudar aresta")) {
-        if (modelador_.extrudeAresta(indice_, ex.direcao[0], ex.direcao[1], ex.direcao[2], ex.lado)) {
-            indice_ = static_cast<int>(arestasOrdenadas(*ativo).size()) - 1;
-            status_ = "aresta extrudada";
-        } else {
-            status_ = "extrusao de aresta falhou (veja o console)";
-        }
-    }
-    ImGui::EndDisabled();
+    // ImGui::BeginDisabled(selFace);
+    // if (ImGui::Button("Extrudar aresta")) {
+    //     if (modelador_.extrudeAresta(indice_, ex.direcao[0], ex.direcao[1], ex.direcao[2], ex.lado)) {
+    //         indice_ = static_cast<int>(arestasOrdenadas(*ativo).size()) - 1;
+    //         status_ = "aresta extrudada";
+    //     } else {
+    //         status_ = "extrusao de aresta falhou (veja o console)";
+    //     }
+    // }
+    // ImGui::EndDisabled();
+    // ImGui::SameLine();
 
-    ImGui::SameLine();
     ImGui::BeginDisabled(!selFace);
     if (ImGui::Button("Extrudar face")) {
         Vetor3D d{ex.direcao[0], ex.direcao[1], ex.direcao[2]};
@@ -229,28 +230,28 @@ void MainWindow::painelModelo() {
     }
     ImGui::EndDisabled();
 
-    ImGui::InputInt("id do vertice", &ex.verticeId);
-    if (!selFace && ativo) {
-        ResultadoAdjacencia ev = consultaAdjacencia(*ativo, OperadorAdj::EV, indice_);
-        if (ev.valido && ev.vertices.size() == 2) {
-            if (ImGui::Button("v = inicio da aresta")) ex.verticeId = ev.vertices[0]->id;
-            ImGui::SameLine();
-            if (ImGui::Button("v = fim da aresta")) ex.verticeId = ev.vertices[1]->id;
-        }
-    }
-    
-    if (ImGui::Button("Extrudar vertice")) {
-        if (modelador_.extrudeVertice(ex.verticeId, ex.direcao[0], ex.direcao[1], ex.direcao[2])) {
-            if (op_ == OperadorAdj::FE) op_ = OperadorAdj::EV;
-            indice_ = static_cast<int>(arestasOrdenadas(*ativo).size()) - 1;  // a haste nova
-            status_ = "vertice extrudado";
-        } else {
-            status_ = "extrusao de vertice falhou (veja o console)";
-        }
-    }
+    // ImGui::InputInt("id do vertice", &ex.verticeId);
+    // if (!selFace && ativo) {
+    //     ResultadoAdjacencia ev = consultaAdjacencia(*ativo, OperadorAdj::EV, indice_);
+    //     if (ev.valido && ev.vertices.size() == 2) {
+    //         if (ImGui::Button("v = inicio da aresta")) ex.verticeId = ev.vertices[0]->id;
+    //         ImGui::SameLine();
+    //         if (ImGui::Button("v = fim da aresta")) ex.verticeId = ev.vertices[1]->id;
+    //     }
+    // }
+
+    // if (ImGui::Button("Extrudar vertice")) {
+    //     if (modelador_.extrudeVertice(ex.verticeId, ex.direcao[0], ex.direcao[1], ex.direcao[2])) {
+    //         if (op_ == OperadorAdj::FE) op_ = OperadorAdj::EV;
+    //         indice_ = static_cast<int>(arestasOrdenadas(*ativo).size()) - 1;  // a haste nova
+    //         status_ = "vertice extrudado";
+    //     } else {
+    //         status_ = "extrusao de vertice falhou (veja o console)";
+    //     }
+    // }
 
     ImGui::EndDisabled();
-    if (selFace) ImGui::TextDisabled("Aresta: selecione EV/EE. Face: modo FE.");
+    // if (selFace) ImGui::TextDisabled("Aresta: selecione EV/EE. Face: modo FE.");
 
     // --- Operadores de Euler
     ImGui::SeparatorText("Operadores de Euler");
