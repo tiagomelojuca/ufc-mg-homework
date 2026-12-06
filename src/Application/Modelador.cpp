@@ -207,7 +207,9 @@ void Modelador::limpar() {
 }
 
 bool Modelador::salvarOBJ(const std::string& caminho) const {
-    return atual_ && PersistenciaOBJ::salvar(*atual_, caminho);
+    // Salva todos os sólidos do modelo (não só o último criado).
+    Solido* primeiro = const_cast<Modelo&>(modelo_).primeiroSolido();
+    return primeiro && PersistenciaOBJ::salvar(primeiro, caminho);
 }
 
 // Substitui o modelo; o histórico de operadores é descartado (o OBJ não é uma sequência de Euler).

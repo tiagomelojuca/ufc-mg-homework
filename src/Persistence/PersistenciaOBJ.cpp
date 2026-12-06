@@ -10,17 +10,19 @@
 
 namespace PersistenciaOBJ {
 
-bool salvar(const Solido& s, const std::string& caminho) {
-    std::ofstream out(caminho);
-    if (!out) return false;
-    out.precision(10);
+namespace {
 
+// Escreve vértices e faces de um sólido. 'offset' = vértices já escritos de sólidos anteriores
+// (índices do OBJ são globais). Devolve a quantidade de vértices escritos.
+int escreveSolido(std::ostream& out, const Solido& s, int offset) {
     std::vector<Vertice*> vs;
     for (Vertice* v = s.vertices; v; v = v->prox) vs.push_back(v);
     std::sort(vs.begin(), vs.end(), [](const Vertice* a, const Vertice* b) { return a->id < b->id; });
+
+    out << "o solido_" << s.id << '\n';
     std::map<const Vertice*, int> indice;
     for (size_t i = 0; i < vs.size(); ++i) {
-        indice[vs[i]] = static_cast<int>(i) + 1;
+        indice[vs[i]] = offset + static_cast<int>(i) + 1;
         out << "v " << vs[i]->coord.x << ' ' << vs[i]->coord.y << ' ' << vs[i]->coord.z << '\n';
     }
 
@@ -36,6 +38,27 @@ bool salvar(const Solido& s, const std::string& caminho) {
         } while ((h = h->prox) != f->cicloExterno->semiAresta);
         out << '\n';
     }
+    return static_cast<int>(vs.size());
+}
+
+}  // namespace
+
+bool salvar(const Solido& s, const std::string& caminho) {
+    std::ofstream out(caminho);
+    if (!out) return false;
+    out.precision(10);
+    escreveSolido(out, s, 0);
+    return static_cast<bool>(out);
+}
+
+// Salva a lista encadeada de sólidos (primeiro, primeiro->prox, ...) num único OBJ.
+bool salvar(const Solido* primeiro, const std::string& caminho) {
+    if (!primeiro) return false;
+    std::ofstream out(caminho);
+    if (!out) return false;
+    out.precision(10);
+    int offset = 0;
+    for (const Solido* s = primeiro; s; s = s->prox) offset += escreveSolido(out, *s, offset);
     return static_cast<bool>(out);
 }
 
