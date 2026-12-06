@@ -39,10 +39,21 @@ public:
     static bool consistente(const Solido& s);
 
     Solido* primeiroSolido() const { return primeiros_; }
+
+    // Tira o sólido da lista (ele deixa de existir para busca, desenho e salvamento).
+    // ATENÇÃO: não libera a memória dele (isso exigiria o Solido.cpp); limpa() não o alcança mais.
+    bool desligaSolido(Solido* s) {
+        if (!s || getSolido(s->id) != s) return false;
+        if (s->ant) s->ant->prox = s->prox;
+        else if (primeiros_ == s) primeiros_ = s->prox;
+        if (s->prox) s->prox->ant = s->ant;
+        s->prox = s->ant = nullptr;
+        return true;
+    }
     void limpa();
 
 private:
     Solido* primeiros_ = nullptr;  // firsts
     std::vector<SemiAresta*> semiArestas_;
     Id proxIdAresta_ = 1;
-};
+};  

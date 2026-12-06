@@ -366,6 +366,18 @@ void MainWindow::entradaCamera() {
 void MainWindow::entradaPicking() {
     ImGuiIO& io = ImGui::GetIO();
 
+    // Delete (ou Backspace) exclui o sólido selecionado, desde que não se esteja digitando num campo.
+    if ((ImGui::IsKeyPressed(ImGuiKey_Delete, false) || ImGui::IsKeyPressed(ImGuiKey_Backspace, false)) &&
+        !io.WantTextInput) {
+        if (const Solido* s = modelador_.solidoAtual()) {
+            const Id id = s->id;
+            if (modelador_.excluiSolidoAtual()) {
+                indice_ = 0;  // o índice antigo pertencia ao sólido removido
+                status_ = "solido " + std::to_string(id) + " excluido";
+            }
+        }
+    }
+
     if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
         cliqueIni_ = io.MousePos;
         cliqueValido_ = !io.WantCaptureMouse;
@@ -377,18 +389,21 @@ void MainWindow::entradaPicking() {
     const float dx = io.MousePos.x - cliqueIni_.x, dy = io.MousePos.y - cliqueIni_.y;
     if (dx * dx + dy * dy > 16.0f) return;
 
-    Solido* ativo = modelador_.solidoAtual();
-    if (!ativo || !des_.solidos) return;
+    Solido* primeiro = modelador_.modelo().primeiroSolido();
+    if (!primeiro || !des_.solidos) return;
 
     const float x0 = std::min(kLarguraPainel, io.DisplaySize.x * 0.5f);
     const Picking::Viewport vp{x0, 0.0f, io.DisplaySize.x - x0, io.DisplaySize.y};
 
-    const int i = Picking::aresta(*ativo, camera_, vp, io.MousePos.x, io.MousePos.y);
-    if (i < 0) return;
+    // Procura em todos os sólidos; o sólido da aresta clicada passa a ser o ativo.
+    const Picking::Alvo alvo = Picking::alvo(primeiro, camera_, vp, io.MousePos.x, io.MousePos.y);
+    if (!alvo.solido || !modelador_.selecionaSolido(alvo.solido)) return;
 
     if (op_ == OperadorAdj::FE) op_ = OperadorAdj::EV;  // FE seleciona face; picking seleciona aresta
-    indice_ = i;
-    status_ = "aresta " + std::to_string(arestasOrdenadas(*ativo)[i]->id) + " selecionada";
+    indice_ = alvo.aresta;
+    status_ = "solido " + std::to_string(alvo.solido->id) + ", aresta " +
+              std::to_string(arestasOrdenadas(*alvo.solido)[alvo.aresta]->id) +
+              " selecionada (Delete exclui o solido)";
 }
 
 // ------------------------------------------------------------- Desenho

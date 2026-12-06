@@ -17,10 +17,16 @@ double distSegmento2(double px, double py, double ax, double ay, double bx, doub
     return cx * cx + cy * cy;
 }
 
-}  // namespace
+struct Melhor {
+    int indice = -1;
+    double dist2 = 0.0, prof = 0.0;
+};
 
-int aresta(const Solido& s, const Camera& camera, const Viewport& vp, float mx, float my, float tolerancia) {
-    if (vp.largura <= 0.0f || vp.altura <= 0.0f) return -1;
+constexpr double kEmpate2 = 1.0;  // ~1 pixel de diferença
+
+Melhor arestaMaisProxima(const Solido& s, const Camera& camera, const Picking::Viewport& vp, float mx, float my,
+                         float tolerancia) {
+    if (vp.largura <= 0.0f || vp.altura <= 0.0f) return {};
     const float aspecto = vp.largura / vp.altura;
     const Vetor3D olho = camera.posicao();
 
@@ -57,7 +63,6 @@ int aresta(const Solido& s, const Camera& camera, const Viewport& vp, float mx, 
                      mzw = 0.5 * (pa.z + pb.z) - olho.z;
         const double prof = mxw * mxw + myw * myw + mzw * mzw;
 
-        constexpr double kEmpate2 = 1.0;  // ~1 pixel de diferença
         const bool bemMaisPerto = d2 < melhorDist2 - kEmpate2;
         const bool empate = std::abs(d2 - melhorDist2) <= kEmpate2;
         if (melhor < 0 || bemMaisPerto || (empate && prof < melhorProf)) {
@@ -66,7 +71,29 @@ int aresta(const Solido& s, const Camera& camera, const Viewport& vp, float mx, 
             melhorProf = prof;
         }
     }
-    return melhor;
+    return {melhor, melhorDist2, melhorProf};
+}
+
+}  // namespace
+
+int aresta(const Solido& s, const Camera& camera, const Viewport& vp, float mx, float my, float tolerancia) {
+    return arestaMaisProxima(s, camera, vp, mx, my, tolerancia).indice;
+}
+
+Alvo alvo(Solido* primeiro, const Camera& camera, const Viewport& vp, float mx, float my, float tolerancia) {
+    Alvo r;
+    Melhor best;
+    for (Solido* s = primeiro; s; s = s->prox) {
+        const Melhor m = arestaMaisProxima(*s, camera, vp, mx, my, tolerancia);
+        if (m.indice < 0) continue;
+        const bool melhor = !r.solido || m.dist2 < best.dist2 - kEmpate2 ||
+                            (std::abs(m.dist2 - best.dist2) <= kEmpate2 && m.prof < best.prof);
+        if (melhor) {
+            r = {s, m.indice};
+            best = m;
+        }
+    }
+    return r;
 }
 
 }  // namespace Picking

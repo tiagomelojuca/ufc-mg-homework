@@ -61,6 +61,29 @@ bool Modelador::novaSuperficieBezier(const SuperficieBezier& s, int Nu, int Nv) 
     return true;
 }
 
+bool Modelador::selecionaSolido(Solido* s) {
+    if (!s || modelo_.getSolido(s->id) != s) return false;
+    atual_ = s;
+    return true;
+}
+
+bool Modelador::excluiSolidoAtual() {
+    if (!atual_) return false;
+    const Id id = atual_->id;
+    Solido* novoAtual = atual_->ant ? atual_->ant : atual_->prox;
+
+    if (!modelo_.desligaSolido(atual_)) return false;
+
+    // Todo operador de Euler tem o id do sólido em args[0]: some do histórico (e do "Salvar ops").
+    historico_.erase(std::remove_if(historico_.begin(), historico_.end(),
+                                    [id](const RegistroOperador& r) {
+                                        return !r.args.empty() && static_cast<Id>(r.args[0]) == id;
+                                    }),
+                     historico_.end());
+    atual_ = novoAtual;
+    return true;
+}
+
 void Modelador::translada(double dx, double dy, double dz) {
     if (atual_) Geometricos::translacao(*atual_, dx, dy, dz);
 }

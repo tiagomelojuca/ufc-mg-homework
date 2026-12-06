@@ -17,4 +17,12 @@ struct Viewport {
 int aresta(const Solido& s, const Camera& camera, const Viewport& vp, float mx, float my,
            float tolerancia = 8.0f);
 
+// Aresta mais próxima do mouse entre TODOS os sólidos da lista (começando em 'primeiro').
+struct Alvo {
+    Solido* solido = nullptr;  // nullptr se nada estiver perto
+    int aresta = -1;           // índice em arestasOrdenadas(*solido)
+};
+Alvo alvo(Solido* primeiro, const Camera& camera, const Viewport& vp, float mx, float my,
+          float tolerancia = 8.0f);
+
 }  // namespace Picking

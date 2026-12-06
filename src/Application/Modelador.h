@@ -16,6 +16,8 @@ public:
     const HistoricoOperadores& historico() const { return historico_; }
 
     Solido* solidoAtual() const { return atual_; }
+    bool selecionaSolido(Solido* s);  // torna 's' o sólido ativo (deve pertencer ao modelo)
+    bool excluiSolidoAtual();         // remove o sólido ativo; o vizinho vira o ativo
 
     // Operadores de Euler: executam e registram no histórico (só se bem-sucedidos).
     bool mvfs(Id s, Id f, Id v, double x, double y, double z);
